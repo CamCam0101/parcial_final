@@ -1,2 +1,19 @@
-.
-.
+### ms-auth - comprobar que el servicio está arriba
+GET http://127.0.0.1:8081/ping
+
+### ms-auth - login (copia el token de la respuesta)
+POST http://127.0.0.1:8081/login
+Content-Type: application/json
+
+{
+    "usuario": "admin",
+    "password": "admin123"
+}
+
+### ms-auth - validar sesión (pega tu token después de Bearer)
+GET http://127.0.0.1:8081/validar
+Authorization: Bearer PEGAR_TOKEN_AQUI
+
+### ms-auth - cerrar sesión
+POST http://127.0.0.1:8081/logout
+Authorization: Bearer PEGAR_TOKEN_AQUI
