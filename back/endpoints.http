@@ -1,3 +1,8 @@
+---------//ms auth//----------
+
+### ms-auth - validar sesión
+GET http://127.0.0.1:8081/validar
+Authorization: Bearer {{token}}
 ### ms-auth - comprobar que el servicio está arriba
 GET http://127.0.0.1:8081/ping
 
@@ -10,10 +15,52 @@ Content-Type: application/json
     "password": "admin123"
 }
 
-### ms-auth - validar sesión (pega tu token después de Bearer)
+@token = f1f4656dcd52f794c7f1eed1fd70319e394c333ab5168c13f6fe99bef5e652eb
+
+### ms-auth - validar sesión
 GET http://127.0.0.1:8081/validar
-Authorization: Bearer PEGAR_TOKEN_AQUI
+Authorization: Bearer {{token}}
 
 ### ms-auth - cerrar sesión
 POST http://127.0.0.1:8081/logout
 Authorization: Bearer PEGAR_TOKEN_AQUI
+
+
+---------//ms conductores//----------
+
+
+### ms-conductores - ping
+GET http://127.0.0.1:8082/ping
+
+### ms-conductores - listar (usa el token del login)
+GET http://127.0.0.1:8082/conductores
+Authorization: Bearer PEGAR_TOKEN_AQUI
+
+### ms-conductores - buscar por documento
+GET http://127.0.0.1:8082/conductores?documento=1000123456
+Authorization: Bearer PEGAR_TOKEN_AQUI
+
+### ms-conductores - crear
+POST http://127.0.0.1:8082/conductores
+Authorization: Bearer PEGAR_TOKEN_AQUI
+Content-Type: application/json
+
+{
+    "nombres": "Luis",
+    "apellidos": "Gomez",
+    "documento": "1000555111",
+    "telefono": "3205551111",
+    "correo": "luis@logitrans.com",
+    "numero_licencia": "LIC-1003",
+    "categoria_licencia": "C2",
+    "fecha_vencimiento_licencia": "2028-01-20"
+}
+
+### ms-conductores - cambiar estado
+PATCH http://127.0.0.1:8082/conductores/1/estado
+Authorization: Bearer PEGAR_TOKEN_AQUI
+Content-Type: application/json
+
+{
+    "estado": "inactivo"
+}
