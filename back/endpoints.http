@@ -64,3 +64,41 @@ Content-Type: application/json
 {
     "estado": "inactivo"
 }
+
+
+--------------// Vehiculos //--------------
+
+### ms-vehiculos - ping
+GET http://127.0.0.1:8083/ping
+
+### ms-vehiculos - listar
+GET http://127.0.0.1:8083/vehiculos
+Authorization: Bearer {{token}}
+
+### ms-vehiculos - buscar por placa
+GET http://127.0.0.1:8083/vehiculos?placa=ABC123
+Authorization: Bearer {{token}}
+
+### ms-vehiculos - crear
+POST http://127.0.0.1:8083/vehiculos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "placa": "DEF456",
+    "tipo_vehiculo": "Tractomula",
+    "capacidad_carga": 12000,
+    "modelo": "2023",
+    "marca": "Kenworth"
+}
+
+### ms-vehiculos - cambiar estado
+PATCH http://127.0.0.1:8083/vehiculos/1/estado
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "estado": "mantenimiento"
+}
+
+
