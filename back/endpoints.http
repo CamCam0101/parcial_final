@@ -1,12 +1,11 @@
----------//ms auth//----------
+@token = 48850be413f6527508004ea41ed1ec40f137fb9916c9d9bac9ae1674592c4b83
 
-### ms-auth - validar sesión
-GET http://127.0.0.1:8081/validar
-Authorization: Bearer {{token}}
-### ms-auth - comprobar que el servicio está arriba
+### ---------- ms-auth ----------
+
+### ping
 GET http://127.0.0.1:8081/ping
 
-### ms-auth - login (copia el token de la respuesta)
+### login (copia el token de la respuesta en @token, arriba)
 POST http://127.0.0.1:8081/login
 Content-Type: application/json
 
@@ -15,34 +14,30 @@ Content-Type: application/json
     "password": "admin123"
 }
 
-@token = f1f4656dcd52f794c7f1eed1fd70319e394c333ab5168c13f6fe99bef5e652eb
-
-### ms-auth - validar sesión
+### validar sesión
 GET http://127.0.0.1:8081/validar
 Authorization: Bearer {{token}}
 
-### ms-auth - cerrar sesión
+### cerrar sesión
 POST http://127.0.0.1:8081/logout
-Authorization: Bearer PEGAR_TOKEN_AQUI
+Authorization: Bearer {{token}}
 
+### ---------- ms-conductores ----------
 
----------//ms conductores//----------
-
-
-### ms-conductores - ping
+### ping
 GET http://127.0.0.1:8082/ping
 
-### ms-conductores - listar (usa el token del login)
+### listar
 GET http://127.0.0.1:8082/conductores
-Authorization: Bearer PEGAR_TOKEN_AQUI
+Authorization: Bearer {{token}}
 
-### ms-conductores - buscar por documento
+### buscar por documento
 GET http://127.0.0.1:8082/conductores?documento=1000123456
-Authorization: Bearer PEGAR_TOKEN_AQUI
+Authorization: Bearer {{token}}
 
-### ms-conductores - crear
+### crear
 POST http://127.0.0.1:8082/conductores
-Authorization: Bearer PEGAR_TOKEN_AQUI
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -56,30 +51,29 @@ Content-Type: application/json
     "fecha_vencimiento_licencia": "2028-01-20"
 }
 
-### ms-conductores - cambiar estado
+### cambiar estado
 PATCH http://127.0.0.1:8082/conductores/1/estado
-Authorization: Bearer PEGAR_TOKEN_AQUI
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
     "estado": "inactivo"
 }
 
+### ---------- ms-vehiculos ----------
 
---------------// Vehiculos //--------------
-
-### ms-vehiculos - ping
+### ping
 GET http://127.0.0.1:8083/ping
 
-### ms-vehiculos - listar
+### listar
 GET http://127.0.0.1:8083/vehiculos
 Authorization: Bearer {{token}}
 
-### ms-vehiculos - buscar por placa
+### buscar por placa
 GET http://127.0.0.1:8083/vehiculos?placa=ABC123
 Authorization: Bearer {{token}}
 
-### ms-vehiculos - crear
+### crear
 POST http://127.0.0.1:8083/vehiculos
 Authorization: Bearer {{token}}
 Content-Type: application/json
@@ -92,7 +86,7 @@ Content-Type: application/json
     "marca": "Kenworth"
 }
 
-### ms-vehiculos - cambiar estado
+### cambiar estado
 PATCH http://127.0.0.1:8083/vehiculos/1/estado
 Authorization: Bearer {{token}}
 Content-Type: application/json
@@ -102,3 +96,78 @@ Content-Type: application/json
 }
 
 
+### ---------- ms-rutas (8084) ----------
+
+### ping
+GET http://127.0.0.1:8084/ping
+
+### listar rutas
+GET http://127.0.0.1:8084/rutas
+Authorization: Bearer {{token}}
+
+### crear ruta
+POST http://127.0.0.1:8084/rutas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "ciudad_origen": "Bogota",
+    "ciudad_destino": "Cali",
+    "distancia": 460,
+    "tiempo_estimado": "9 horas",
+    "observaciones": "Via La Linea"
+}
+
+### listar programaciones
+GET http://127.0.0.1:8084/programaciones
+Authorization: Bearer {{token}}
+
+### crear programacion de viaje
+POST http://127.0.0.1:8084/programaciones
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "conductor_id": 2,
+    "vehiculo_id": 2,
+    "ruta_id": 1,
+    "fecha_salida": "2026-07-01",
+    "hora_salida": "05:30:00",
+    "fecha_estimada_llegada": "2026-07-01",
+    "observaciones": "Carga refrigerada"
+}
+
+### cambiar estado programacion
+PATCH http://127.0.0.1:8084/programaciones/1/estado
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "estado": "en_transito"
+}
+
+### ---------- ms-viajes (8085) ----------
+
+### ping
+GET http://127.0.0.1:8085/ping
+
+### listar seguimientos
+GET http://127.0.0.1:8085/seguimientos
+Authorization: Bearer {{token}}
+
+### historial de un viaje
+GET http://127.0.0.1:8085/seguimientos/viaje/1
+Authorization: Bearer {{token}}
+
+### registrar seguimiento (si estado = finalizado o cancelado, libera conductor y vehiculo)
+POST http://127.0.0.1:8085/seguimientos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "programacion_viaje_id": 1,
+    "fecha": "2026-06-15",
+    "hora": "15:00:00",
+    "estado": "finalizado",
+    "novedad": "Entrega completada sin novedad en Medellin"
+}
