@@ -27,3 +27,12 @@ cd ms-auth; composer install; cd ..
 rutas y viajes
 cd ms-rutas; composer install --ignore-platform-req=php; cd ..
 cd ms-viajes; composer install --ignore-platform-req=php; cd ..
+
+
+
+
+cd C:\xampp\htdocs\ParcialFinalCMR\backend-logistica\ms-auth; composer install
+cd C:\xampp\htdocs\ParcialFinalCMR\backend-logistica\ms-conductores; composer install
+cd C:\xampp\htdocs\ParcialFinalCMR\backend-logistica\ms-vehiculos; composer install
+cd C:\xampp\htdocs\ParcialFinalCMR\backend-logistica\ms-rutas; composer require illuminate/database:^9.0 --update-with-dependencies
+cd C:\xampp\htdocs\ParcialFinalCMR\backend-logistica\ms-viajes; composer require illuminate/database:^9.0 --update-with-dependencies
