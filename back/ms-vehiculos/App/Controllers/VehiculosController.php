@@ -61,22 +61,24 @@ class VehiculosController
     }
 
     // GET /vehiculos?placa=...&estado=...&tipo=...
-    public function listar(Request $request, Response $response): Response
+        public function listar(Request $request, Response $response): Response
     {
-        $filtros = $request->getQueryParams();
-        $consulta = Vehiculo::query();
+        $params = $request->getQueryParams();
+        $query = Vehiculo::query();
 
-        if (!empty($filtros['placa'])) {
-            $consulta->where('placa', strtoupper($filtros['placa']));
+        if (!empty($params['placa'])) {
+            $query->where('placa', 'LIKE', '%' . trim($params['placa']) . '%');
         }
-        if (!empty($filtros['estado'])) {
-            $consulta->where('estado', $filtros['estado']);
+        if (!empty($params['estado'])) {
+            $query->where('estado', trim($params['estado']));
         }
-        if (!empty($filtros['tipo'])) {
-            $consulta->where('tipo_vehiculo', $filtros['tipo']);
+        if (!empty($params['tipo'])) {
+            $query->where('tipo_vehiculo', 'LIKE', '%' . trim($params['tipo']) . '%');
         }
 
-        return $this->json($response, $consulta->orderBy('id')->get());
+        $vehiculos = $query->orderBy('id', 'desc')->get();
+        $response->getBody()->write($vehiculos->toJson(JSON_UNESCAPED_UNICODE));
+        return $response->withHeader('Content-Type', 'application/json');
     }
 
     // GET /vehiculos/{id}

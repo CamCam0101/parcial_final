@@ -90,20 +90,22 @@ class ConductoresController
     // GET /conductores?documento=...&licencia=...&estado=...
     public function listar(Request $request, Response $response): Response
     {
-        $filtros = $request->getQueryParams();
-        $consulta = Conductor::query();
+        $params = $request->getQueryParams();
+        $query = Conductor::query();
 
-        if (!empty($filtros['documento'])) {
-            $consulta->where('documento', $filtros['documento']);
+        if (!empty($params['documento'])) {
+            $query->where('documento', 'LIKE', '%' . trim($params['documento']) . '%');
         }
-        if (!empty($filtros['licencia'])) {
-            $consulta->where('numero_licencia', $filtros['licencia']);
+        if (!empty($params['licencia'])) {
+            $query->where('numero_licencia', 'LIKE', '%' . trim($params['licencia']) . '%');
         }
-        if (!empty($filtros['estado'])) {
-            $consulta->where('estado', $filtros['estado']);
+        if (!empty($params['estado'])) {
+            $query->where('estado', trim($params['estado']));
         }
 
-        return $this->json($response, $consulta->orderBy('id')->get());
+        $conductores = $query->orderBy('id', 'desc')->get();
+        $response->getBody()->write($conductores->toJson(JSON_UNESCAPED_UNICODE));
+        return $response->withHeader('Content-Type', 'application/json');
     }
 
     // GET /conductores/{id}

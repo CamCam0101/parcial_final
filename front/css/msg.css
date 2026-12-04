@@ -1,0 +1,32 @@
+.msg {
+    position: fixed;
+    top: 20px;
+    left: calc(50vw - 160px);
+    transition: top 400ms ease;
+    z-index: 300;
+}
+
+.msg p {
+    margin: 0;
+    width: 300px;
+    padding: 10px 14px;
+    background-color: #239e26;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    border-radius: 8px;
+    transition: opacity 400ms linear;
+    color: #fff;
+    font-size: 14px;
+    text-align: center;
+}
+
+.msg.error p {
+    background-color: #d32f2f;
+}
+
+.msg.hidden {
+    top: -70px;
+}
+
+.msg.hidden p {
+    opacity: 0;
+}

@@ -62,17 +62,20 @@ class RutasController
     // GET /rutas?origen=...&destino=...
     public function listar(Request $request, Response $response): Response
     {
-        $filtros = $request->getQueryParams();
-        $consulta = Ruta::query();
+        $params = $request->getQueryParams();
+        $query = Ruta::query();
 
-        if (!empty($filtros['origen'])) {
-            $consulta->where('ciudad_origen', 'LIKE', '%' . trim($filtros['origen']) . '%');
-        }
-        if (!empty($filtros['destino'])) {
-            $consulta->where('ciudad_destino', 'LIKE', '%' . trim($filtros['destino']) . '%');
+        if (!empty($params['ciudad'])) {
+            $ciudad = '%' . trim($params['ciudad']) . '%';
+            $query->where(function ($q) use ($ciudad) {
+                $q->where('ciudad_origen', 'LIKE', $ciudad)
+                ->orWhere('ciudad_destino', 'LIKE', $ciudad);
+            });
         }
 
-        return $this->json($response, $consulta->orderBy('id')->get());
+        $rutas = $query->orderBy('id', 'desc')->get();
+        $response->getBody()->write($rutas->toJson(JSON_UNESCAPED_UNICODE));
+        return $response->withHeader('Content-Type', 'application/json');
     }
 
     // GET /rutas/{id}

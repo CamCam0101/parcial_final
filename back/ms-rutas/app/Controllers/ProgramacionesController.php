@@ -87,23 +87,84 @@ class ProgramacionesController
     // GET /programaciones?estado=...&conductor_id=...&vehiculo_id=...&ruta_id=...
     public function listar(Request $request, Response $response): Response
     {
-        $filtros = $request->getQueryParams();
-        $consulta = ProgramacionViaje::with('ruta');
+        $params = $request->getQueryParams();
+        $query = ProgramacionViaje::with('ruta');
 
-        if (!empty($filtros['estado'])) {
-            $consulta->where('estado', $filtros['estado']);
+        if (!empty($params['conductor_id'])) {
+            $query->where('conductor_id', (int)$params['conductor_id']);
         }
-        if (!empty($filtros['conductor_id'])) {
-            $consulta->where('conductor_id', (int) $filtros['conductor_id']);
+        if (!empty($params['vehiculo_id'])) {
+            $query->where('vehiculo_id', (int)$params['vehiculo_id']);
         }
-        if (!empty($filtros['vehiculo_id'])) {
-            $consulta->where('vehiculo_id', (int) $filtros['vehiculo_id']);
+        if (!empty($params['estado'])) {
+            $query->where('estado', trim($params['estado']));
         }
-        if (!empty($filtros['ruta_id'])) {
-            $consulta->where('ruta_id', (int) $filtros['ruta_id']);
+        if (!empty($params['fecha'])) {
+            $query->where('fecha_salida', trim($params['fecha']));
         }
 
-        return $this->json($response, $consulta->orderBy('id')->get());
+        $lista = $query->orderBy('id', 'desc')->get();
+        $response->getBody()->write($lista->toJson(JSON_UNESCAPED_UNICODE));
+        return $response->withHeader('Content-Type', 'application/json');
+    }
+
+    public function reprogramar(Request $request, Response $response, array $args): Response
+    {
+        $id = (int)$args['id'];
+        $viaje = ProgramacionViaje::find($id);
+
+        if (!$viaje) {
+            return $this->json($response, ['error' => 'Programación no encontrada'], 404);
+        }
+        if (in_array($viaje->estado, ['finalizado', 'cancelado'])) {
+            return $this->json($response, ['error' => 'No se puede reprogramar un viaje finalizado o cancelado'], 400);
+        }
+
+        $data = json_decode($request->getBody()->getContents(), true) ?? [];
+
+        $nuevoConductorId = (int)($data['conductor_id'] ?? $viaje->conductor_id);
+        $nuevoVehiculoId  = (int)($data['vehiculo_id'] ?? $viaje->vehiculo_id);
+        $fechaSalida      = trim($data['fecha_salida'] ?? $viaje->fecha_salida);
+        $horaSalida       = trim($data['hora_salida'] ?? $viaje->hora_salida);
+        $fechaLlegada     = trim($data['fecha_estimada_llegada'] ?? $viaje->fecha_estimada_llegada);
+
+        if ($fechaLlegada < $fechaSalida) {
+            return $this->json($response, ['error' => 'La fecha estimada de llegada no puede ser anterior a la salida'], 400);
+        }
+
+        // Si cambia el conductor, validar que el nuevo esté disponible y liberar el anterior
+        if ($nuevoConductorId !== (int)$viaje->conductor_id) {
+            $condNuevo = Conductor::find($nuevoConductorId);
+            if (!$condNuevo || $condNuevo->estado !== 'disponible') {
+                return $this->json($response, ['error' => 'El nuevo conductor no existe o no está disponible'], 400);
+            }
+            Conductor::where('id', $viaje->conductor_id)->update(['estado' => 'disponible']);
+            $condNuevo->estado = 'en_ruta';
+            $condNuevo->save();
+        }
+
+        // Si cambia el vehículo, validar que el nuevo esté disponible y liberar el anterior
+        if ($nuevoVehiculoId !== (int)$viaje->vehiculo_id) {
+            $vehNuevo = Vehiculo::find($nuevoVehiculoId);
+            if (!$vehNuevo || $vehNuevo->estado !== 'disponible') {
+                return $this->json($response, ['error' => 'El nuevo vehículo no existe o no está disponible'], 400);
+            }
+            Vehiculo::where('id', $viaje->vehiculo_id)->update(['estado' => 'disponible']);
+            $vehNuevo->estado = 'en_ruta';
+            $vehNuevo->save();
+        }
+
+        $viaje->conductor_id           = $nuevoConductorId;
+        $viaje->vehiculo_id            = $nuevoVehiculoId;
+        $viaje->fecha_salida           = $fechaSalida;
+        $viaje->hora_salida            = $horaSalida;
+        $viaje->fecha_estimada_llegada = $fechaLlegada;
+        if (array_key_exists('observaciones', $data)) {
+            $viaje->observaciones = trim((string)$data['observaciones']);
+        }
+        $viaje->save();
+
+        return $this->json($response, $viaje->load('ruta'), 200);
     }
 
     // GET /programaciones/{id}
@@ -171,37 +232,62 @@ class ProgramacionesController
     // PUT /programaciones/{id}
     public function editar(Request $request, Response $response, array $args): Response
     {
-        $programacion = ProgramacionViaje::find((int) $args['id']);
-        if (!$programacion) {
-            return $this->json($response, ['error' => 'Programación de viaje no encontrada'], 404);
+        $id = (int)$args['id'];
+        $viaje = ProgramacionViaje::find($id);
+
+        if (!$viaje) {
+            return $this->json($response, ['error' => 'Programación no encontrada'], 404);
+        }
+        if (in_array($viaje->estado, ['finalizado', 'cancelado'])) {
+            return $this->json($response, ['error' => 'No se puede reprogramar un viaje finalizado o cancelado'], 400);
         }
 
-        $datos = $this->leerJson($request);
-        if ($datos === null) {
-            return $this->json($response, ['error' => 'El cuerpo debe ser un JSON válido'], 400);
-        }
+        $data = json_decode($request->getBody()->getContents(), true) ?? [];
 
-        $datos = array_intersect_key($datos, array_flip($programacion->getFillable()));
+        $nuevoConductorId = (int)($data['conductor_id'] ?? $viaje->conductor_id);
+        $nuevoVehiculoId  = (int)($data['vehiculo_id'] ?? $viaje->vehiculo_id);
+        $fechaSalida      = trim($data['fecha_salida'] ?? $viaje->fecha_salida);
+        $horaSalida       = trim($data['hora_salida'] ?? $viaje->hora_salida);
+        $fechaLlegada     = trim($data['fecha_estimada_llegada'] ?? $viaje->fecha_estimada_llegada);
 
-        $errores = $this->validar($datos, false);
-        if (count($errores) > 0) {
-            return $this->json($response, ['errores' => $errores], 400);
-        }
-
-        $fechaSalida = $datos['fecha_salida'] ?? $programacion->fecha_salida;
-        $fechaLlegada = $datos['fecha_estimada_llegada'] ?? $programacion->fecha_estimada_llegada;
         if ($fechaLlegada < $fechaSalida) {
-            return $this->json($response, ['error' => 'La fecha estimada de llegada no puede ser anterior a la fecha de salida'], 400);
+            return $this->json($response, ['error' => 'La fecha estimada de llegada no puede ser anterior a la salida'], 400);
         }
 
-        if (isset($datos['ruta_id']) && !Ruta::find((int) $datos['ruta_id'])) {
-            return $this->json($response, ['error' => 'La ruta indicada no existe'], 404);
+        // Si cambia el conductor, libera el anterior y ocupa el nuevo
+        if ($nuevoConductorId !== (int)$viaje->conductor_id) {
+            $condNuevo = Conductor::find($nuevoConductorId);
+            if (!$condNuevo || $condNuevo->estado !== 'disponible') {
+                return $this->json($response, ['error' => 'El nuevo conductor no existe o no está disponible'], 400);
+            }
+            Conductor::where('id', $viaje->conductor_id)->update(['estado' => 'disponible']);
+            $condNuevo->estado = 'en_ruta';
+            $condNuevo->save();
         }
 
-        $programacion->update($datos);
-        return $this->json($response, $programacion->fresh(['ruta']));
+        // Si cambia el vehículo, libera el anterior y ocupa el nuevo
+        if ($nuevoVehiculoId !== (int)$viaje->vehiculo_id) {
+            $vehNuevo = Vehiculo::find($nuevoVehiculoId);
+            if (!$vehNuevo || $vehNuevo->estado !== 'disponible') {
+                return $this->json($response, ['error' => 'El nuevo vehículo no existe o no está disponible'], 400);
+            }
+            Vehiculo::where('id', $viaje->vehiculo_id)->update(['estado' => 'disponible']);
+            $vehNuevo->estado = 'en_ruta';
+            $vehNuevo->save();
+        }
+
+        $viaje->conductor_id           = $nuevoConductorId;
+        $viaje->vehiculo_id            = $nuevoVehiculoId;
+        $viaje->fecha_salida           = $fechaSalida;
+        $viaje->hora_salida            = $horaSalida;
+        $viaje->fecha_estimada_llegada = $fechaLlegada;
+        if (array_key_exists('observaciones', $data)) {
+            $viaje->observaciones = trim((string)$data['observaciones']);
+        }
+        $viaje->save();
+
+        return $this->json($response, $viaje->load('ruta'), 200);
     }
-
     // PATCH /programaciones/{id}/estado  { "estado": "en_transito" }
     public function cambiarEstado(Request $request, Response $response, array $args): Response
     {

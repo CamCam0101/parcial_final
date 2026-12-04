@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LogiTrans Express - Panel Operativo</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="css/forms.css" />
+    <link rel="stylesheet" href="css/modals.css" />
+    <link rel="stylesheet" href="css/msg.css" />
+  </head>
+  <body>
+    <header class="navbar">
+      <strong>LogiTrans Express</strong>
+      <nav id="main-nav">
+        <button data-section="sec-conductores" class="active">Conductores</button>
+        <button data-section="sec-vehiculos">Vehículos</button>
+        <button data-section="sec-rutas">Rutas</button>
+        <button data-section="sec-programaciones">Programación de Viajes</button>
+        <button data-section="sec-seguimientos">Seguimiento en Ruta</button>
+      </nav>
+      <div>
+        <span id="user-label" style="margin-right: 12px; font-size: 13px;"></span>
+        <button id="logout-btn" class="danger">Cerrar sesión</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- ==================== MÓDULO CONDUCTORES ==================== -->
+      <section id="sec-conductores" class="module-section active">
+        <div class="toolbar">
+          <h2>Gestión de Conductores</h2>
+          <button id="btn-nuevo-conductor" class="primary">+ Nuevo Conductor</button>
+        </div>
+        <div class="filter-bar">
+          <input type="text" id="filtro-cond-doc" placeholder="Documento..." />
+          <input type="text" id="filtro-cond-lic" placeholder="Número licencia..." />
+          <select id="filtro-cond-est">
+            <option value="">-- Todos los estados --</option>
+            <option value="disponible">Disponible</option>
+            <option value="en_ruta">En ruta</option>
+            <option value="inactivo">Inactivo</option>
+          </select>
+          <button id="btn-filtrar-cond" class="primary">Filtrar</button>
+          <button id="btn-limpiar-cond">Limpiar</button>
+        </div>
+        <table id="tabla-conductores">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre Completo</th>
+              <th>Documento</th>
+              <th>Teléfono</th>
+              <th>Licencia</th>
+              <th>Vencimiento</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <!-- ==================== MÓDULO VEHÍCULOS ==================== -->
+      <section id="sec-vehiculos" class="module-section">
+        <div class="toolbar">
+          <h2>Gestión de Vehículos</h2>
+          <button id="btn-nuevo-vehiculo" class="primary">+ Nuevo Vehículo</button>
+        </div>
+        <div class="filter-bar">
+          <input type="text" id="filtro-veh-placa" placeholder="Placa..." />
+          <input type="text" id="filtro-veh-tipo" placeholder="Tipo (Camión, Furgón...)" />
+          <select id="filtro-veh-est">
+            <option value="">-- Todos los estados --</option>
+            <option value="disponible">Disponible</option>
+            <option value="en_ruta">En ruta</option>
+            <option value="mantenimiento">Mantenimiento</option>
+            <option value="inactivo">Inactivo</option>
+          </select>
+          <button id="btn-filtrar-veh" class="primary">Filtrar</button>
+          <button id="btn-limpiar-veh">Limpiar</button>
+        </div>
+        <table id="tabla-vehiculos">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Placa</th>
+              <th>Tipo</th>
+              <th>Capacidad (kg)</th>
+              <th>Marca / Modelo</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <!-- ==================== MÓDULO RUTAS ==================== -->
+      <section id="sec-rutas" class="module-section">
+        <div class="toolbar">
+          <h2>Catálogo de Rutas</h2>
+          <button id="btn-nueva-ruta" class="primary">+ Nueva Ruta</button>
+        </div>
+        <div class="filter-bar">
+          <input type="text" id="filtro-ruta-ciudad" placeholder="Buscar por ciudad origen o destino..." style="min-width: 260px;" />
+          <button id="btn-filtrar-ruta" class="primary">Filtrar</button>
+          <button id="btn-limpiar-ruta">Limpiar</button>
+        </div>
+        <table id="tabla-rutas">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Origen</th>
+              <th>Destino</th>
+              <th>Distancia (km)</th>
+              <th>Tiempo Estimado</th>
+              <th>Observaciones</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <!-- ==================== MÓDULO PROGRAMACIÓN DE VIAJES ==================== -->
+      <section id="sec-programaciones" class="module-section">
+        <div class="toolbar">
+          <h2>Programación de Viajes</h2>
+          <button id="btn-nueva-programacion" class="primary">+ Programar Viaje</button>
+        </div>
+        <div class="filter-bar">
+          <input type="number" id="filtro-prog-cond" placeholder="ID Conductor..." style="width: 130px;" />
+          <input type="number" id="filtro-prog-veh" placeholder="ID Vehículo..." style="width: 130px;" />
+          <input type="date" id="filtro-prog-fecha" />
+          <select id="filtro-prog-est">
+            <option value="">-- Todos los estados --</option>
+            <option value="programado">Programado</option>
+            <option value="en_transito">En tránsito</option>
+            <option value="retrasado">Retrasado</option>
+            <option value="finalizado">Finalizado</option>
+            <option value="cancelado">Cancelado</option>
+          </select>
+          <button id="btn-filtrar-prog" class="primary">Filtrar</button>
+          <button id="btn-limpiar-prog">Limpiar</button>
+        </div>
+        <table id="tabla-programaciones">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Ruta</th>
+              <th>Conductor ID</th>
+              <th>Vehículo ID</th>
+              <th>Salida</th>
+              <th>Llegada Est.</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <!-- ==================== MÓDULO SEGUIMIENTOS ==================== -->
+      <section id="sec-seguimientos" class="module-section">
+        <div class="toolbar">
+          <h2>Seguimiento de Viajes en Ruta</h2>
+          <button id="btn-nuevo-seguimiento" class="primary">+ Registrar Novedad</button>
+        </div>
+        <div class="filter-bar">
+          <select id="filtro-seg-viaje" style="min-width: 240px;">
+            <option value="">-- Todos los viajes --</option>
+          </select>
+        </div>
+        <table id="tabla-seguimientos">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Viaje ID</th>
+              <th>Fecha</th>
+              <th>Hora</th>
+              <th>Estado Reportado</th>
+              <th>Novedad</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+    </main>
+
+    <!-- ==================== PANELES LATERALES (FORMULARIOS) ==================== -->
+
+    <!-- Form Conductor -->
+    <div id="panel-conductor" class="form-content close">
+      <form id="form-conductor">
+        <h3 id="titulo-form-conductor">Nuevo Conductor</h3>
+        <input type="hidden" name="id" />
+        <div><label>Nombres:</label><input type="text" name="nombres" required /></div>
+        <div><label>Apellidos:</label><input type="text" name="apellidos" required /></div>
+        <div><label>Documento:</label><input type="text" name="documento" required /></div>
+        <div><label>Teléfono:</label><input type="text" name="telefono" required /></div>
+        <div><label>Correo:</label><input type="email" name="correo" required /></div>
+        <div><label>Número Licencia:</label><input type="text" name="numero_licencia" required /></div>
+        <div><label>Categoría (ej. C2, C3):</label><input type="text" name="categoria_licencia" required /></div>
+        <div><label>Vencimiento Licencia:</label><input type="date" name="fecha_vencimiento_licencia" required /></div>
+        <div class="btns">
+          <button type="reset">Cancelar</button>
+          <button type="submit" class="primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Form Vehículo -->
+    <div id="panel-vehiculo" class="form-content close">
+      <form id="form-vehiculo">
+        <h3 id="titulo-form-vehiculo">Nuevo Vehículo</h3>
+        <input type="hidden" name="id" />
+        <div><label>Placa:</label><input type="text" name="placa" required /></div>
+        <div><label>Tipo Vehículo:</label><input type="text" name="tipo_vehiculo" placeholder="Camión, Furgón..." required /></div>
+        <div><label>Capacidad Carga (kg):</label><input type="number" step="0.01" name="capacidad_carga" required /></div>
+        <div><label>Marca:</label><input type="text" name="marca" required /></div>
+        <div><label>Modelo (Año):</label><input type="text" name="modelo" required /></div>
+        <div class="btns">
+          <button type="reset">Cancelar</button>
+          <button type="submit" class="primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Form Ruta -->
+    <div id="panel-ruta" class="form-content close">
+      <form id="form-ruta">
+        <h3 id="titulo-form-ruta">Nueva Ruta</h3>
+        <input type="hidden" name="id" />
+        <div><label>Ciudad Origen:</label><input type="text" name="ciudad_origen" required /></div>
+        <div><label>Ciudad Destino:</label><input type="text" name="ciudad_destino" required /></div>
+        <div><label>Distancia (km):</label><input type="number" step="0.01" name="distancia" required /></div>
+        <div><label>Tiempo Estimado:</label><input type="text" name="tiempo_estimado" placeholder="ej. 8 horas" required /></div>
+        <div><label>Observaciones:</label><textarea name="observaciones" rows="2"></textarea></div>
+        <div class="btns">
+          <button type="reset">Cancelar</button>
+          <button type="submit" class="primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Form Programación / Reprogramación de Viaje -->
+    <div id="panel-programacion" class="form-content close">
+      <form id="form-programacion">
+        <h3 id="titulo-form-programacion">Programar Viaje</h3>
+        <input type="hidden" name="id" />
+        <div>
+          <label>Conductor:</label>
+          <select name="conductor_id" id="select-prog-conductor" required></select>
+        </div>
+        <div>
+          <label>Vehículo:</label>
+          <select name="vehiculo_id" id="select-prog-vehiculo" required></select>
+        </div>
+        <div id="campo-prog-ruta">
+          <label>Ruta:</label>
+          <select name="ruta_id" id="select-prog-ruta" required></select>
+        </div>
+        <div><label>Fecha Salida:</label><input type="date" name="fecha_salida" required /></div>
+        <div><label>Hora Salida:</label><input type="time" name="hora_salida" required /></div>
+        <div><label>Fecha Estimada Llegada:</label><input type="date" name="fecha_estimada_llegada" required /></div>
+        <div><label>Observaciones:</label><textarea name="observaciones" rows="2"></textarea></div>
+        <div class="btns">
+          <button type="reset">Cancelar</button>
+          <button type="submit" class="primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Form Seguimiento -->
+    <div id="panel-seguimiento" class="form-content close">
+      <form id="form-seguimiento">
+        <h3>Registrar Novedad de Viaje</h3>
+        <div>
+          <label>Viaje Activo:</label>
+          <select name="programacion_viaje_id" id="select-seg-viaje" required></select>
+        </div>
+        <div><label>Fecha:</label><input type="date" name="fecha" required /></div>
+        <div><label>Hora:</label><input type="time" name="hora" required /></div>
+        <div>
+          <label>Nuevo Estado:</label>
+          <select name="estado" required>
+            <option value="en_transito">En tránsito (Iniciar)</option>
+            <option value="retrasado">Retrasado</option>
+            <option value="finalizado">Finalizado (Libera recursos)</option>
+            <option value="cancelado">Cancelado (Libera recursos)</option>
+          </select>
+        </div>
+        <div><label>Novedad / Reporte:</label><textarea name="novedad" rows="3" required></textarea></div>
+        <div class="btns">
+          <button type="reset">Cancelar</button>
+          <button type="submit" class="primary">Registrar</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Modal Cambiar Estado -->
+    <div id="estado-modal" class="modal close">
+      <div class="content">
+        <h4 id="titulo-estado-modal">Cambiar estado</h4>
+        <select id="select-nuevo-estado" style="width: 100%; padding: 8px; margin: 12px 0;"></select>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button id="cancelar-estado-btn">Cancelar</button>
+          <button id="guardar-estado-btn" class="primary">Actualizar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notificación Toast -->
+    <div id="msg-content" class="msg hidden">
+      <p></p>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/components/ui_components.js"></script>
+    <script src="js/services/api_services.js"></script>
+    <script src="js/dashboard.js"></script>
+  </body>
+</html>

@@ -1,0 +1,42 @@
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.35);
+    z-index: 200;
+}
+
+.modal.close {
+    top: -100vh;
+}
+
+.modal .content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: fixed;
+    bottom: 40vh;
+    left: calc((100vw - 320px) / 2);
+    width: 300px;
+    padding: 20px;
+    border: 1px solid #dedddd;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    background-color: #fff;
+    transition: bottom 250ms linear;
+}
+
+.modal.close .content {
+    bottom: -40vh;
+}
+
+.modal .content div {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 12px;
+}

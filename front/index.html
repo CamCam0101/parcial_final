@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LogiTrans - Iniciar Sesión</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="css/msg.css" />
+  </head>
+  <body>
+    <form id="login-form" class="login-box">
+      <h2>LogiTrans - Acceso</h2>
+      <div>
+        <label for="usuario">Usuario o correo:</label>
+        <input type="text" id="usuario" name="usuario" required />
+      </div>
+      <div>
+        <label for="password">Contraseña:</label>
+        <input type="password" id="password" name="password" required />
+      </div>
+      <button type="submit" class="primary">Ingresar</button>
+    </form>
+
+    <div id="msg-content" class="msg hidden">
+      <p></p>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+  </body>
+</html>
