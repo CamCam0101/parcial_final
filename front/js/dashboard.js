@@ -191,7 +191,7 @@ const cargarRutas = async () => {
     const filtros = { ciudad: document.getElementById("filtro-ruta-ciudad").value };
     try {
         const lista = await ApiService.listarRutas(filtros);
-        if (!lista.length) return limpiarTabla(tabla, 7);
+       if (!lista.length) return limpiarTabla(tabla, 6);
         const tbody = tabla.getElementsByTagName("tbody")[0];
         tbody.innerHTML = "";
         lista.forEach((r) => {
@@ -199,11 +199,11 @@ const cargarRutas = async () => {
             tr.appendChild(crearTd(r.id));
             tr.appendChild(crearTd(r.ciudad_origen));
             tr.appendChild(crearTd(r.ciudad_destino));
-            tr.appendChild(crearTd(r.distancia));
+            tr.appendChild(crearTd(`${r.distancia} km`));
             tr.appendChild(crearTd(r.tiempo_estimado));
-            tr.appendChild(crearTd(r.observaciones || "-"));
 
             const tdAcc = crearTd("");
+            tdAcc.appendChild(crearBoton("Mapa", "primary", () => mostrarRutaEnMapa(r)));
             tdAcc.appendChild(crearBoton("Editar", "", () => {
                 document.getElementById("titulo-form-ruta").textContent = "Editar Ruta";
                 Object.keys(r).forEach((k) => { if (formRuta[k]) formRuta[k].value = r[k] ?? ""; });
@@ -212,6 +212,7 @@ const cargarRutas = async () => {
             tr.appendChild(tdAcc);
             tbody.appendChild(tr);
         });
+        inicializarMapa();
     } catch (e) { mostrarMensaje(e.message, true); }
 };
 
@@ -426,3 +427,65 @@ const recargarModuloActivo = (seccion) => {
 };
 
 cargarConductores();
+
+// ==================== TARJETAS KPI ====================
+const actualizarKPIs = async () => {
+    try {
+        const [conds, vehs, rutas, progs] = await Promise.all([
+            ApiService.listarConductores(),
+            ApiService.listarVehiculos(),
+            ApiService.listarRutas(),
+            ApiService.listarProgramaciones(),
+        ]);
+        document.getElementById("kpi-conductores").textContent = conds.filter((c) => c.estado === "disponible").length;
+        document.getElementById("kpi-vehiculos").textContent = vehs.filter((v) => v.estado === "disponible").length;
+        document.getElementById("kpi-rutas").textContent = rutas.length;
+        document.getElementById("kpi-viajes").textContent = progs.filter((p) => ["programado", "en_transito", "retrasado"].includes(p.estado)).length;
+    } catch (_) {}
+};
+actualizarKPIs();
+
+// ==================== MAPA INTERACTIVO (LEAFLET) ====================
+let mapaLeaflet = null;
+let capaRuta = null;
+
+const inicializarMapa = () => {
+    if (!mapaLeaflet && document.getElementById("mapa-rutas")) {
+        mapaLeaflet = L.map("mapa-rutas").setView([4.5709, -74.2973], 6); // Centrado en Colombia
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            attribution: "&copy; OpenStreetMap contributors",
+        }).addTo(mapaLeaflet);
+        capaRuta = L.layerGroup().addTo(mapaLeaflet);
+    }
+    if (mapaLeaflet) {
+        setTimeout(() => mapaLeaflet.invalidateSize(), 200);
+    }
+};
+
+const buscarCoordenadasCiudad = async (ciudad) => {
+    const resp = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(ciudad + ", Colombia")}`);
+    const data = await resp.json();
+    if (!data || !data.length) throw new Error(`No se encontró ubicación para ${ciudad}`);
+    return [parseFloat(data[0].lat), parseFloat(data[0].lon)];
+};
+
+const mostrarRutaEnMapa = async (ruta) => {
+    inicializarMapa();
+    const titulo = document.getElementById("mapa-titulo");
+    titulo.textContent = `Trazando: ${ruta.ciudad_origen} → ${ruta.ciudad_destino}...`;
+    try {
+        const [coordOrigen, coordDestino] = await Promise.all([
+            buscarCoordenadasCiudad(ruta.ciudad_origen),
+            buscarCoordenadasCiudad(ruta.ciudad_destino),
+        ]);
+        capaRuta.clearLayers();
+        L.marker(coordOrigen).addTo(capaRuta).bindPopup(`<b>Origen:</b> ${ruta.ciudad_origen}`).openPopup();
+        L.marker(coordDestino).addTo(capaRuta).bindPopup(`<b>Destino:</b> ${ruta.ciudad_destino}`);
+        const linea = L.polyline([coordOrigen, coordDestino], { color: "#0284c7", weight: 4, dashArray: "8, 6" }).addTo(capaRuta);
+        mapaLeaflet.fitBounds(linea.getBounds(), { padding: [40, 40] });
+        titulo.textContent = `${ruta.ciudad_origen} → ${ruta.ciudad_destino} (${ruta.distancia} km · ${ruta.tiempo_estimado})`;
+    } catch (err) {
+        titulo.textContent = `No se pudo ubicar la ruta en el mapa`;
+        mostrarMensaje(err.message, true);
+    }
+};

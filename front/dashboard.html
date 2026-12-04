@@ -4,6 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>LogiTrans Express - Panel Operativo</title>
+    <!-- Iconos limpios (Boxicons) -->
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+    <!-- Mapa interactivo gratuito (Leaflet) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="css/styles.css" />
     <link rel="stylesheet" href="css/forms.css" />
     <link rel="stylesheet" href="css/modals.css" />
@@ -11,26 +15,61 @@
   </head>
   <body>
     <header class="navbar">
-      <strong>LogiTrans Express</strong>
+      <div class="brand">
+        <i class="bx bxs-truck"></i>
+        <strong>LogiTrans Express</strong>
+      </div>
       <nav id="main-nav">
-        <button data-section="sec-conductores" class="active">Conductores</button>
-        <button data-section="sec-vehiculos">Vehículos</button>
-        <button data-section="sec-rutas">Rutas</button>
-        <button data-section="sec-programaciones">Programación de Viajes</button>
-        <button data-section="sec-seguimientos">Seguimiento en Ruta</button>
+        <button data-section="sec-conductores" class="active"><i class="bx bx-user-pin"></i> Conductores</button>
+        <button data-section="sec-vehiculos"><i class="bx bx-car"></i> Vehículos</button>
+        <button data-section="sec-rutas"><i class="bx bx-map-alt"></i> Rutas y Mapa</button>
+        <button data-section="sec-programaciones"><i class="bx bx-calendar-check"></i> Programación</button>
+        <button data-section="sec-seguimientos"><i class="bx bx-navigation"></i> Seguimiento</button>
       </nav>
-      <div>
-        <span id="user-label" style="margin-right: 12px; font-size: 13px;"></span>
-        <button id="logout-btn" class="danger">Cerrar sesión</button>
+      <div class="user-actions">
+        <span id="user-label"></span>
+        <button id="logout-btn" class="danger"><i class="bx bx-log-out"></i> Salir</button>
       </div>
     </header>
 
     <main class="container">
+      <!-- Tarjetas de Resumen Operativo (KPIs) -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon blue"><i class="bx bx-user-check"></i></div>
+          <div>
+            <span class="kpi-label">Conductores Disponibles</span>
+            <h3 id="kpi-conductores">0</h3>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon green"><i class="bx bxs-truck"></i></div>
+          <div>
+            <span class="kpi-label">Vehículos Operativos</span>
+            <h3 id="kpi-vehiculos">0</h3>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon purple"><i class="bx bx-git-branch"></i></div>
+          <div>
+            <span class="kpi-label">Rutas Registradas</span>
+            <h3 id="kpi-rutas">0</h3>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon amber"><i class="bx bx-trip"></i></div>
+          <div>
+            <span class="kpi-label">Viajes Activos</span>
+            <h3 id="kpi-viajes">0</h3>
+          </div>
+        </div>
+      </section>
+
       <!-- ==================== MÓDULO CONDUCTORES ==================== -->
       <section id="sec-conductores" class="module-section active">
         <div class="toolbar">
-          <h2>Gestión de Conductores</h2>
-          <button id="btn-nuevo-conductor" class="primary">+ Nuevo Conductor</button>
+          <h2><i class="bx bx-user-pin"></i> Gestión de Conductores</h2>
+          <button id="btn-nuevo-conductor" class="primary"><i class="bx bx-plus"></i> Nuevo Conductor</button>
         </div>
         <div class="filter-bar">
           <input type="text" id="filtro-cond-doc" placeholder="Documento..." />
@@ -41,8 +80,8 @@
             <option value="en_ruta">En ruta</option>
             <option value="inactivo">Inactivo</option>
           </select>
-          <button id="btn-filtrar-cond" class="primary">Filtrar</button>
-          <button id="btn-limpiar-cond">Limpiar</button>
+          <button id="btn-filtrar-cond" class="primary"><i class="bx bx-search"></i> Filtrar</button>
+          <button id="btn-limpiar-cond"><i class="bx bx-eraser"></i> Limpiar</button>
         </div>
         <table id="tabla-conductores">
           <thead>
@@ -64,8 +103,8 @@
       <!-- ==================== MÓDULO VEHÍCULOS ==================== -->
       <section id="sec-vehiculos" class="module-section">
         <div class="toolbar">
-          <h2>Gestión de Vehículos</h2>
-          <button id="btn-nuevo-vehiculo" class="primary">+ Nuevo Vehículo</button>
+          <h2><i class="bx bxs-truck"></i> Gestión de Vehículos</h2>
+          <button id="btn-nuevo-vehiculo" class="primary"><i class="bx bx-plus"></i> Nuevo Vehículo</button>
         </div>
         <div class="filter-bar">
           <input type="text" id="filtro-veh-placa" placeholder="Placa..." />
@@ -77,8 +116,8 @@
             <option value="mantenimiento">Mantenimiento</option>
             <option value="inactivo">Inactivo</option>
           </select>
-          <button id="btn-filtrar-veh" class="primary">Filtrar</button>
-          <button id="btn-limpiar-veh">Limpiar</button>
+          <button id="btn-filtrar-veh" class="primary"><i class="bx bx-search"></i> Filtrar</button>
+          <button id="btn-limpiar-veh"><i class="bx bx-eraser"></i> Limpiar</button>
         </div>
         <table id="tabla-vehiculos">
           <thead>
@@ -96,38 +135,49 @@
         </table>
       </section>
 
-      <!-- ==================== MÓDULO RUTAS ==================== -->
+      <!-- ==================== MÓDULO RUTAS + MAPA INTERACTIVO ==================== -->
       <section id="sec-rutas" class="module-section">
         <div class="toolbar">
-          <h2>Catálogo de Rutas</h2>
-          <button id="btn-nueva-ruta" class="primary">+ Nueva Ruta</button>
+          <h2><i class="bx bx-map-alt"></i> Catálogo de Rutas y Trazado Geográfico</h2>
+          <button id="btn-nueva-ruta" class="primary"><i class="bx bx-plus"></i> Nueva Ruta</button>
         </div>
         <div class="filter-bar">
           <input type="text" id="filtro-ruta-ciudad" placeholder="Buscar por ciudad origen o destino..." style="min-width: 260px;" />
-          <button id="btn-filtrar-ruta" class="primary">Filtrar</button>
-          <button id="btn-limpiar-ruta">Limpiar</button>
+          <button id="btn-filtrar-ruta" class="primary"><i class="bx bx-search"></i> Filtrar</button>
+          <button id="btn-limpiar-ruta"><i class="bx bx-eraser"></i> Limpiar</button>
         </div>
-        <table id="tabla-rutas">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Origen</th>
-              <th>Destino</th>
-              <th>Distancia (km)</th>
-              <th>Tiempo Estimado</th>
-              <th>Observaciones</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
+
+        <div class="rutas-layout">
+          <div class="rutas-tabla-wrap">
+            <table id="tabla-rutas">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Origen</th>
+                  <th>Destino</th>
+                  <th>Distancia</th>
+                  <th>Tiempo Est.</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="mapa-card">
+            <div class="mapa-header">
+              <i class="bx bx-map-pin"></i>
+              <span id="mapa-titulo">Selecciona una ruta para visualizarla en el mapa</span>
+            </div>
+            <div id="mapa-rutas"></div>
+          </div>
+        </div>
       </section>
 
       <!-- ==================== MÓDULO PROGRAMACIÓN DE VIAJES ==================== -->
       <section id="sec-programaciones" class="module-section">
         <div class="toolbar">
-          <h2>Programación de Viajes</h2>
-          <button id="btn-nueva-programacion" class="primary">+ Programar Viaje</button>
+          <h2><i class="bx bx-calendar-check"></i> Programación de Viajes</h2>
+          <button id="btn-nueva-programacion" class="primary"><i class="bx bx-plus"></i> Programar Viaje</button>
         </div>
         <div class="filter-bar">
           <input type="number" id="filtro-prog-cond" placeholder="ID Conductor..." style="width: 130px;" />
@@ -141,8 +191,8 @@
             <option value="finalizado">Finalizado</option>
             <option value="cancelado">Cancelado</option>
           </select>
-          <button id="btn-filtrar-prog" class="primary">Filtrar</button>
-          <button id="btn-limpiar-prog">Limpiar</button>
+          <button id="btn-filtrar-prog" class="primary"><i class="bx bx-search"></i> Filtrar</button>
+          <button id="btn-limpiar-prog"><i class="bx bx-eraser"></i> Limpiar</button>
         </div>
         <table id="tabla-programaciones">
           <thead>
@@ -164,8 +214,8 @@
       <!-- ==================== MÓDULO SEGUIMIENTOS ==================== -->
       <section id="sec-seguimientos" class="module-section">
         <div class="toolbar">
-          <h2>Seguimiento de Viajes en Ruta</h2>
-          <button id="btn-nuevo-seguimiento" class="primary">+ Registrar Novedad</button>
+          <h2><i class="bx bx-navigation"></i> Seguimiento de Viajes en Ruta</h2>
+          <button id="btn-nuevo-seguimiento" class="primary"><i class="bx bx-plus"></i> Registrar Novedad</button>
         </div>
         <div class="filter-bar">
           <select id="filtro-seg-viaje" style="min-width: 240px;">
@@ -189,8 +239,6 @@
     </main>
 
     <!-- ==================== PANELES LATERALES (FORMULARIOS) ==================== -->
-
-    <!-- Form Conductor -->
     <div id="panel-conductor" class="form-content close">
       <form id="form-conductor">
         <h3 id="titulo-form-conductor">Nuevo Conductor</h3>
@@ -210,7 +258,6 @@
       </form>
     </div>
 
-    <!-- Form Vehículo -->
     <div id="panel-vehiculo" class="form-content close">
       <form id="form-vehiculo">
         <h3 id="titulo-form-vehiculo">Nuevo Vehículo</h3>
@@ -227,7 +274,6 @@
       </form>
     </div>
 
-    <!-- Form Ruta -->
     <div id="panel-ruta" class="form-content close">
       <form id="form-ruta">
         <h3 id="titulo-form-ruta">Nueva Ruta</h3>
@@ -244,7 +290,6 @@
       </form>
     </div>
 
-    <!-- Form Programación / Reprogramación de Viaje -->
     <div id="panel-programacion" class="form-content close">
       <form id="form-programacion">
         <h3 id="titulo-form-programacion">Programar Viaje</h3>
@@ -272,7 +317,6 @@
       </form>
     </div>
 
-    <!-- Form Seguimiento -->
     <div id="panel-seguimiento" class="form-content close">
       <form id="form-seguimiento">
         <h3>Registrar Novedad de Viaje</h3>
@@ -299,7 +343,6 @@
       </form>
     </div>
 
-    <!-- Modal Cambiar Estado -->
     <div id="estado-modal" class="modal close">
       <div class="content">
         <h4 id="titulo-estado-modal">Cambiar estado</h4>
@@ -311,11 +354,11 @@
       </div>
     </div>
 
-    <!-- Notificación Toast -->
     <div id="msg-content" class="msg hidden">
       <p></p>
     </div>
 
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="js/config.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/components/ui_components.js"></script>
