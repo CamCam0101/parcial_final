@@ -1,0 +1,10 @@
+cd C:\xampp\htdocs\parcial_final\back\ms-conductores\public && php -S 127.0.0.1:8081
+cd C:\xampp\htdocs\parcial_final\back\ms-vehiculos\public && php -S 127.0.0.1:8082
+cd C:\xampp\htdocs\parcial_final\back\ms-rutas\public && php -S 127.0.0.1:8083
+cd C:\xampp\htdocs\parcial_final\back\ms-viajes\public && php -S 127.0.0.1:8084
+cd C:\xampp\htdocs\parcial_final\back\ms-auth\public && php -S 127.0.0.1:8085
+
+cd C:\xampp\htdocs\parcial_final\front
+git checkout mapa-iconos
+cd C:\xampp\htdocs\parcial_final\front
+git checkout main
