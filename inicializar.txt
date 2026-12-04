@@ -4,7 +4,27 @@ cd C:\xampp\htdocs\parcial_final\back\ms-rutas\public && php -S 127.0.0.1:8083
 cd C:\xampp\htdocs\parcial_final\back\ms-viajes\public && php -S 127.0.0.1:8084
 cd C:\xampp\htdocs\parcial_final\back\ms-auth\public && php -S 127.0.0.1:8085
 
-cd C:\xampp\htdocs\parcial_final\front
+cd C:\xampp\htdocs\ParcialFinalCMR\frontend-logistica>
 git checkout mapa-iconos
 cd C:\xampp\htdocs\parcial_final\front
 git checkout main
+
+http://127.0.0.1/ParcialFinalCMR/frontend-logistica/index.html
+
+cd backend-logistica\ms-conductores\public; php -S 127.0.0.1:8081
+cd backend-logistica\ms-vehiculos\public; php -S 127.0.0.1:8082
+cd backend-logistica\ms-rutas\public; php -S 127.0.0.1:8083
+cd backend-logistica\ms-viajes\public; php -S 127.0.0.1:8084
+cd backend-logistica\ms-auth\public; php -S 127.0.0.1:8085
+
+composer 
+cd C:\xampp\htdocs\ParcialFinalCMR\backend-logistica
+cd ms-conductores; composer install; cd ..
+cd ms-vehiculos; composer install; cd ..
+cd ms-rutas; composer install; cd ..
+cd ms-viajes; composer install; cd ..
+cd ms-auth; composer install; cd ..
+
+rutas y viajes
+cd ms-rutas; composer install --ignore-platform-req=php; cd ..
+cd ms-viajes; composer install --ignore-platform-req=php; cd ..
